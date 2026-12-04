@@ -1,0 +1,37 @@
+name: CI - Integracao Continua
+
+on:
+  push:
+    branches:
+      - main
+      - feat/implementacao-ci
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  quality:
+    name: Qualidade e testes
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar codigo
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Verificar formatacao
+        run: npm run lint
+
+      - name: Executar testes automatizados
+        run: npm test
+
+      - name: Compilar TypeScript
+        run: npm run build
