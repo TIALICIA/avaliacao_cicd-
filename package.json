@@ -8,7 +8,7 @@
     "build": "tsc",
     "start": "node dist/server.js",
     "lint": "npx --yes prettier@3.5.3 --check \"src/**/*.ts\"",
-    "test": "node --import tsx --test tests/*.test.ts"
+    "test": "node --import tsx --test testes/*.test.ts"
   },
   "dependencies": {
     "dotenv": "^16.4.7",
