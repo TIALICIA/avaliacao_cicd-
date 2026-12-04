@@ -1,12 +1,14 @@
 {
-  "name": "aula-base-cadastro-clientes",
+  "name": "avaliacao-cicd",
   "version": "1.0.0",
   "private": true,
-  "description": "Aplicação didática Cadastro de Clientes para práticas manuais de desenvolvimento e operação",
+  "description": "API REST de cadastro de clientes com CI/CD",
   "scripts": {
     "dev": "tsx watch src/server.ts",
     "build": "tsc",
-    "start": "node dist/server.js"
+    "start": "node dist/server.js",
+    "lint": "npx --yes prettier@3.5.3 --check \"src/**/*.ts\"",
+    "test": "node --import tsx --test tests/*.test.ts"
   },
   "dependencies": {
     "dotenv": "^16.4.7",
