@@ -10,7 +10,7 @@ on:
       - main
 
 permissions: 
-  contests: read
+  contents: read
   packages: write
 
 jobs:
