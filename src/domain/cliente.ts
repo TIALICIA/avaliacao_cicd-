@@ -1,6 +1,6 @@
 // Representa os dados persistidos de um cliente.
 export type Cliente = {
-    id_cliente: number;
+  id_cliente: number;
   nome: string;
   cpf: string;
   data_de_nascimento: string;
