@@ -12,6 +12,7 @@ const iniciar = async (): Promise<void> => {
     user: process.env.DB_USER ?? "app",
     password: process.env.DB_PASSWORD ?? "app_dev_password",
     database: process.env.DB_NAME ?? "cadastro_clientes",
+    allowPublicKeyRetrieval: true,
     waitForConnections: true,
     connectionLimit: 10,
     dateStrings: true,
