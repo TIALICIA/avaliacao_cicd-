@@ -14,7 +14,7 @@ const iniciar = async (): Promise<void> => {
     database: process.env.DB_NAME ?? "cadastro_clientes",
     waitForConnections: true,
     connectionLimit: 10,
-    dateStrings: true
+    dateStrings: true,
   });
 
   // Instancia o servidor HTTP e registra as rotas da aplicação.
