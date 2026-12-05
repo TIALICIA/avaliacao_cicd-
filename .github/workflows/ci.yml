@@ -76,15 +76,15 @@ jobs:
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
-   deploy:
-     name: Implantacao simulada
-     runs-on: ubuntu-latest
-     needs: docker
-     if: github.event_name == 'push'
+  deploy:
+    name: Implantacao simulada
+    runs-on: ubuntu-latest
+    needs: docker
+    if: github.event_name == 'push'
 
-     steps:
-       - name: Simular implantacao
-         run: |
+    steps:
+      - name: Simular implantacao
+        run: |
           echo "Iniciando implantacao..."
           echo "Imagem Docker publicada no GHCR."
           echo "Implantacao simulada com sucesso!"
