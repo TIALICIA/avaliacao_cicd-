@@ -58,7 +58,17 @@ Em seguida, foi aberto o Pull Request #1, direcionado à branch "main".
 
 Após a aprovação das verificações e a confirmação de que não havia conflitos, o Pull Request foi integrado com sucesso.
 
-6. Resultado final
+6. Mecanismo de bloqueio de versões reprovadas
+
+O pipeline utiliza dependências entre os jobs para impedir a publicação de versões que não passaram pelas verificações automatizadas.
+
+- O job "docker" possui a dependência "needs: quality", portanto só é executado após a aprovação das verificações de formatação, dos testes automatizados e da compilação TypeScript.
+- Caso o job "quality" falhe, o job de construção e publicação da imagem é ignorado, impedindo que uma versão reprovada seja enviada ao GitHub Container Registry (GHCR).
+- O job "deploy" também depende do job "docker", garantindo que a implantação simulada só ocorra após a conclusão da etapa anterior.
+
+Dessa forma, o pipeline estabelece uma sequência de validação que evita a publicação e a implantação de versões que não atendam aos critérios automatizados.
+
+7. Resultado final
 
 A execução do workflow após o merge na branch "main" apresentou:
 
@@ -70,7 +80,7 @@ Tempo total da execução registrada: 1 minuto e 31 segundos.
 
 Commit de merge: "1ab385d43a208c13c2313e958b07554653c99c45".
 
-7. Evidências
+8. Evidências
 
 Foram registradas capturas de tela para demonstrar:
 
@@ -81,7 +91,7 @@ Foram registradas capturas de tela para demonstrar:
 - Aprovação do Health Check.
 - Integração do Pull Request na branch principal.
 
-8. Conclusão
+9. Conclusão
 
 A implementação permitiu automatizar etapas importantes do processo de desenvolvimento e entrega de software.
 
