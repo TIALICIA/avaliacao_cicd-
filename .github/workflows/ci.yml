@@ -1,0 +1,109 @@
+name: CI - Integracao Continua
+
+on:
+  push:
+    branches:
+      - main
+      - feat/implementacao-ci
+  pull_request:
+    branches:
+      - main
+
+permissions: 
+  contents: read
+  packages: write
+
+jobs:
+  quality:
+    name: Qualidade e testes
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar codigo
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Verificar formatacao
+        run: npm run lint
+
+      - name: Executar testes automatizados
+        run: npm test
+
+      - name: Compilar TypeScript
+        run: npm run build
+
+  docker:
+    name: Construir e publicar imagem Docker
+    runs-on: ubuntu-latest
+    needs: quality
+    if: github.event_name == 'push'
+
+    steps:
+      - name: Baixar codigo
+        uses: actions/checkout@v4
+
+      - name: Configurar Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Entrar no GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Preparar identificacao da imagem
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/${{ github.repository_owner }}/avaliacao-cicd
+          tags: |
+            type=raw,value=latest
+            type=sha
+
+      - name: Construir e publicar imagem
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+  deploy:
+    name: Implantacao simulada e Health Check
+    runs-on: ubuntu-latest
+    needs: docker
+    if: github.event_name == 'push'
+
+    steps:
+      - name: Baixar codigo
+        uses: actions/checkout@v4
+
+      - name: Iniciar aplicacao e banco
+        run: docker compose up --build -d
+
+      - name: Verificar Health Check da API
+        run: |
+          for tentativa in $(seq 1 30); do
+            if curl -fsS http://localhost:3000/health; then
+              echo "Health Check aprovado!"
+              exit 0
+            fi
+            echo "Aguardando API... tentativa $tentativa"
+            sleep 2
+          done
+
+          docker compose logs
+          echo "Health Check reprovado!"
+          exit 1
+
+      - name: Encerrar containers
+        if: always()
+        run: docker compose down

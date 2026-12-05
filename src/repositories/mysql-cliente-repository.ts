@@ -1,5 +1,9 @@
 import type { Pool, ResultSetHeader, RowDataPacket } from "mysql2/promise";
-import type { Cliente, ClienteRepository, NovoCliente } from "../domain/cliente.js";
+import type {
+  Cliente,
+  ClienteRepository,
+  NovoCliente,
+} from "../domain/cliente.js";
 
 // Define a estrutura de uma linha retornada pelo driver MySQL.
 interface ClienteRow extends RowDataPacket {
@@ -16,7 +20,7 @@ export class MySqlClienteRepository implements ClienteRepository {
   // Lista clientes em ordem crescente de identificador.
   async listar(): Promise<Cliente[]> {
     const [rows] = await this.pool.query<ClienteRow[]>(
-      "SELECT id_cliente, nome, cpf, DATE_FORMAT(data_de_nascimento, '%Y-%m-%d') AS data_de_nascimento FROM cliente ORDER BY id_cliente"
+      "SELECT id_cliente, nome, cpf, DATE_FORMAT(data_de_nascimento, '%Y-%m-%d') AS data_de_nascimento FROM cliente ORDER BY id_cliente",
     );
     return rows;
   }
@@ -25,7 +29,7 @@ export class MySqlClienteRepository implements ClienteRepository {
   async buscarPorId(id: number): Promise<Cliente | null> {
     const [rows] = await this.pool.query<ClienteRow[]>(
       "SELECT id_cliente, nome, cpf, DATE_FORMAT(data_de_nascimento, '%Y-%m-%d') AS data_de_nascimento FROM cliente WHERE id_cliente = ?",
-      [id]
+      [id],
     );
     return rows[0] ?? null;
   }
@@ -34,7 +38,7 @@ export class MySqlClienteRepository implements ClienteRepository {
   async buscarPorCpf(cpf: string): Promise<Cliente | null> {
     const [rows] = await this.pool.query<ClienteRow[]>(
       "SELECT id_cliente, nome, cpf, DATE_FORMAT(data_de_nascimento, '%Y-%m-%d') AS data_de_nascimento FROM cliente WHERE cpf = ?",
-      [cpf]
+      [cpf],
     );
     return rows[0] ?? null;
   }
@@ -43,7 +47,7 @@ export class MySqlClienteRepository implements ClienteRepository {
   async criar(cliente: NovoCliente): Promise<Cliente> {
     const [resultado] = await this.pool.execute<ResultSetHeader>(
       "INSERT INTO cliente (nome, cpf, data_de_nascimento) VALUES (?, ?, ?)",
-      [cliente.nome, cliente.cpf, cliente.data_de_nascimento]
+      [cliente.nome, cliente.cpf, cliente.data_de_nascimento],
     );
     return { id_cliente: resultado.insertId, ...cliente };
   }
@@ -52,7 +56,7 @@ export class MySqlClienteRepository implements ClienteRepository {
   async excluir(id: number): Promise<boolean> {
     const [resultado] = await this.pool.execute<ResultSetHeader>(
       "DELETE FROM cliente WHERE id_cliente = ?",
-      [id]
+      [id],
     );
     return resultado.affectedRows > 0;
   }
