@@ -9,6 +9,10 @@ on:
     branches:
       - main
 
+permissions: 
+  contests: read
+  packages: write
+
 jobs:
   quality:
     name: Qualidade e testes
